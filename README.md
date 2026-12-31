@@ -1,92 +1,127 @@
 # SDBformer
 
-PyTorch implementation of **SDBformer** (Spiking Dual-Branch Transformer) for EEG-Based Auditory Attention Detection.
+**English** · [简体中文](README_CN.md) · [Tutorial](tutorials/Tutorial_EN.md) · [Results](tutorials/report/summary.csv)
 
-## Introduction
+PyTorch implementation of **SDBformer** (Spiking Dual-Branch Transformer) for EEG-based auditory attention decoding (AAD), with four evaluation protocols for DTU participant S01.
 
-We propose **SDBformer**, a Spiking Dual-Branch Transformer designed for high-fidelity wearable BCI applications. It addresses the challenges of high energy consumption and signal distortion in traditional methods.
+## What's New
 
-The network features:
+- **Result tables are mapped to their actual experiments.** The earlier shortened label `Raw 5-fold CV Results` could be read as a strict cross-trial result. The updated tutorial states the split unit and evaluation question for every table.
+- **AAD terms are used consistently.** The repository uses `Leave-One-Subject-Out`, `Trial-Wise 5-Fold`, `Window-Wise 5-Fold`, and `Learning Curve`.
+- **Model versions are separated by evaluation setting.** Cross-subject LOSO uses `Disentangled SDBformer`; within-subject experiments use `SDBformer-DE`.
+- **Figure 5d is explained in the Learning Curve context.** The previous description was shortened, which made the table title and the experiment meaning look inconsistent. This update clarifies the naming and interpretation without changing the reported results.
 
-- **Dual-Branch Architecture**: Effectively extracts both spectral and spatial features from EEG signals using parallel spiking streams.
-    
-- **Spike-Driven Self-Attention (SDSA)**: A novel attention mechanism that operates entirely in the spike domain, avoiding energy-intensive multiplication operations.
-    
-- **Spike Firing Approximation (SFA)**: A training paradigm that decouples training and inference, eliminating the need for expensive Backpropagation Through Time (BPTT).
-    
+## Four experiments
 
-Experimental results on the KUL and DTU benchmark datasets indicate that the SDBformer achieves highly competitive accuracy. Notably, it operates with remarkably low energy consumption (~0.0206 mJ/sample) and requires only 0.13 M parameters, suggesting its strong potential for application in resource-constrained wearable devices.
-## Dataset & Preprocess
+| Tutorial | Question | Split unit | Model |
+|---|---|---|---|
+| [01 · Leave-One-Subject-Out](tutorials/Tutorial_EN.md#tutorial-01--leave-one-subject-out) | Can the model decode a new participant? | Subject | Disentangled SDBformer |
+| [02 · Trial-Wise 5-Fold](tutorials/Tutorial_EN.md#tutorial-02--trial-wise-5-fold) | Can the model decode new trials from the same participant? | Complete trial | SDBformer-DE |
+| [03 · Window-Wise 5-Fold](tutorials/Tutorial_EN.md#tutorial-03--window-wise-5-fold) | What happens when all 1 s windows are shuffled? | Individual window | SDBformer-DE |
+| [04 · Learning Curve](tutorials/Tutorial_EN.md#tutorial-04--learning-curve) | How does accuracy change as more training trials are used? | Fixed test trials, increasing training trials | SDBformer-DE |
 
-This code is designed for **Within-Subject (WS)** analysis using **Differential Entropy (DE)** features.
+`Trial-Wise 5-Fold` keeps all windows from one trial together. `Window-Wise 5-Fold` shuffles individual windows. These two protocols answer different questions.
 
-1. **Download Dataset**: Please acquire the [DTU dataset](https://www.google.com/search?q=https://zenodo.org/record/1199011&authuser=2) (or your target AAD dataset).
-    
-2. **Feature Extraction**:
-    
-    - The code expects pre-processed `.npz` files containing DE features.
-        
-    - Expected file naming format: `S{subject_id}_DE_Features_1s.npz`.
-        
-    - Data shape within `.npz`: `DE` key with shape `(N_samples, 66, 5)` (Channels, Bands).
-        
-3. Directory Structure:
-    
-    Place your data files in the data directory defined in the config (default: ./data/DE_Features).
-    
+## DTU S01 results
 
-## Requirements
+| Evaluation setting | Accuracy |
+|---|---:|
+| Leave-One-Subject-Out | 56.43% |
+| Trial-Wise 5-Fold | 67.60% ± 4.01% |
+| Window-Wise 5-Fold | 73.07% ± 3.21% |
+| Learning Curve, 50% → 90% training trials | 67.33% → 69.90% |
 
-- Python 3.12+
-    
+The figures and run-level files are in [`tutorials/report/`](tutorials/report/).
 
-To install the dependencies, run:
+## Repository layout
 
-Bash
-
+```text
+SDBformer/
+├── README.md                         # Project entry point
+├── README_CN.md                      # 中文入口
+├── extract_de_features.py            # Five-band DE feature extraction
+├── DE_SDBformer_DTU.py               # Cross-subject ablations
+├── Caculate_EEG_model.py             # Model energy estimates
+├── requirements.txt                  # Python runtime dependencies
+├── CITATION.cff                      # GitHub citation metadata
+├── CITATION.bib                      # BibTeX citation
+├── LICENSE                           # MIT License
+├── docs/
+│   ├── evaluation_protocols.md       # Split definitions and interpretation
+│   └── reproducibility.md            # Seeds, entry points, and data format
+├── tutorials/
+│   ├── Tutorial_EN.md                # Full English tutorial
+│   ├── Tutorial_ZH.md                # 完整中文教程
+│   ├── Tutorial_EN.html              # Offline English page
+│   ├── Tutorial_ZH.html              # 离线中文页面
+│   └── report/                       # Figures, CSV summaries, and config
+└── experiments/
+    └── DTU_S01_SDBformer_20261230_seed42/
+        ├── models/
+        │   ├── loso.py               # Disentangled SDBformer
+        │   └── within.py             # SDBformer-DE
+        ├── splits/                   # Saved trial and window indices
+        ├── train.py                  # Training and evaluation entry point
+        ├── within_data.py            # Split creation and CSP fitting
+        ├── plot_splits.py            # Split visualisations
+        ├── plot_curve.py             # Learning-curve plots
+        ├── plot_folds.py             # Fold summaries
+        ├── verify.py                 # Output checks
+        └── run.sh                    # Slurm GPU entry point
 ```
+
+## Installation
+
+```bash
+conda create -n sdbformer-aad python=3.12 -y
+conda activate sdbformer-aad
 pip install -r requirements.txt
 ```
 
-**`requirements.txt` content:**
+Install the PyTorch build that matches the CUDA driver on the target machine when the pinned wheel is not available for that platform.
 
-Plaintext
+## Quick start
 
+Prepare the [DTU inputs](docs/reproducibility.md#data-format) on Linux and set the GPU partition in `run.sh` for your Slurm cluster. These commands use the saved splits for all 36 runs.
+
+```bash
+cd experiments/DTU_S01_SDBformer_20261230_seed42
+export DTU_DE=/path/to/S1_DE_Features_1s.npz
+export DTU_EEG=/path/to/DTU_EEG
+mkdir -p logs
+sbatch --array=1-5%2 run.sh trial
+sbatch --array=1-5%2 run.sh window
+sbatch --array=1-5%2 run.sh curve
+sbatch run.sh loso
 ```
-matplotlib==3.10.8
-mne==1.11.0
-numpy==2.4.1
-pandas==2.3.3
-scikit_learn==1.8.0
-torch==2.9.1
-tqdm==4.66.5
+
+After all jobs finish, verify the results and generate the figures.
+
+```bash
+python verify.py
+python plot_splits.py
+python plot_curve.py
+python plot_folds.py
 ```
 
-_Note: The versions listed above match the development environment. Standard stable versions (e.g., `torch>=2.0`, `numpy>=1.24`) should also work compatible._
+[Evaluation protocols](docs/evaluation_protocols.md) · [Seeds and data format](docs/reproducibility.md)
 
-## Run
+## Citation
 
-1. **Configuration**:
-    
-    - Modify the hyperparameters and file paths in the `TrainingConfig` class within `main.py`.
-        
-    - You can select specific subjects to run by modifying `self.subjects` in the config.
-        
-2. Training & Evaluation:
-    
-    Run the main script to perform 5-Fold Cross-Validation, CSP preprocessing, and Energy Analysis.
-    
-    Bash
-    
-    ```
-    python main.py
-    ```
-    
-3. **Output**:
-    
-    - Training logs and model checkpoints will be saved in `./Results/`.
-        
-    - A summary CSV report (`final_performance_summary.csv`) containing Mean/Std accuracy for all subjects will be generated.
-        
-    - Detailed energy consumption reports (FLOPs/SOPs/Energy) for the representative model (e.g., S1-F1) will be saved in the respective folder.
-        
+Please cite the repository when you use the code, split definitions, or recorded tutorial results.
+
+```bibtex
+@software{liao_sdbformer_aad_evaluation_2026,
+  author  = {Liao, Euan},
+  title   = {SDBformer AAD Evaluation},
+  year    = {2026},
+  version = {1.0.0},
+  url     = {https://github.com/LiaoEuan/SDBformer}
+}
+```
+
+[BibTeX](CITATION.bib) · [CITATION.cff](CITATION.cff)
+
+## License
+
+This repository is released under the [MIT License](LICENSE).

@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+title: "SDBformer AAD Evaluation"
+message: "If you use the code or the evaluation protocols, please cite this repository."
+type: software
+authors:
+  - family-names: "Liao"
+    given-names: "Euan"
+    email: "1198970554@qq.com"
+    affiliation: "The Chinese University of Hong Kong, Shenzhen"
+repository-code: "https://github.com/LiaoEuan/SDBformer"
+url: "https://github.com/LiaoEuan/SDBformer"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-30"
+keywords:
+  - EEG
+  - auditory attention decoding
+  - SDBformer
+  - cross-subject evaluation
+  - cross-trial evaluation

@@ -1,0 +1,43 @@
+{
+  "server_root": "<experiment_root>",
+  "seed": 42,
+  "subject": 1,
+  "split": "StratifiedKFold",
+  "training": "AdamW lr=0.0001 wd=0.001, fixed epochs, final evaluation only",
+  "trial": "1s DE 66x5, 66 CSP components fitted per training subset, 60 epochs, batch 128",
+  "window": "same as trial, stratified split over individual 1 s windows",
+  "loso": "2s EEG stride 1s per trial, channel min-max per window, all disentanglement losses, 50 epochs, batch 64",
+  "torch": "2.7.1+cu128",
+  "sklearn": "1.7.1",
+  "numpy": "2.2.5",
+  "mne": "1.10.0",
+  "sha256": {
+    "train.py": "54ab3c659ef14097b65678010834fc464f141c65dc0e4eaae472232c61a8dd3b",
+    "run.sh": "daa45cc7020073511bed2071ad9e60f2ee4a3d23edb03730dae124ae1726ccd1",
+    "within_data.py": "92c4d3ef311195f47e958d2191860de98b140e7df51c198f425d5708b7a8237f",
+    "verify.py": "64f2255cb4336a9cfbde2a47cde0e7cf04725910f505afbea57b627d19382232",
+    "models/within.py": "8be77cba093cde29d12bf5f28d4f3d7b042eaec60986209cd3bf0521d74c90df",
+    "models/loso.py": "bff7c071bd935013369643aa4c9c760324400242a1b9644e90fb3de3095c1de6",
+    "plot_curve.py": "58a17635b18a2e0205b103c614b8c958612d1e89ed16a96290b3f8a5a27a1e19",
+    "plot_folds.py": "dfb6d79add2f914ef36d162f9b2d13cf6794cf124cce5bd65afa5d36ed051500",
+    "plot_splits.py": "0d3ffbd03b6a0cca469f5aac540479b060506cd2c6b46bce135193d9c2cef25f"
+  },
+  "de_source": "<path_to_S1_DE_Features_1s.npz>",
+  "de_sha256": "9df69547ed1778fc5882b4861489e6e14154aa4f3ec310d6f4bb3e0bc60f7b57",
+  "training_source_sha256": {
+    "train.py": "5f59f202a67bd4437aeb6215a11563417eaeffbaafee1da545afad0b831984b6",
+    "run.sh": "4c0006738cab4fe2da56acf67f0e7bbef454112657a50523605506ab1f8628e7",
+    "within_data.py": "d2c13f9e076832accdfc1af0db5fe65561abd46719ca05867a14845ed2d6c248",
+    "verify.py": "f63facbc43579f113582a7e67e46308fa716bc0788ba3414394ff9f0eec39ab5",
+    "models/within.py": "6846d3d9f08818390ae54b6b9dd639355d3c6ae86b0a0319650079e1a80a2797",
+    "models/loso.py": "bff7c071bd935013369643aa4c9c760324400242a1b9644e90fb3de3095c1de6"
+  },
+  "learning_curve_target_pct": [
+    50,
+    60,
+    70,
+    80,
+    90
+  ],
+  "report_note": "Packaged scripts expose independent curve and full-trial entry points. The model files and recorded predictions are original."
+}
